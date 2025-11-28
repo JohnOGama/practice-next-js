@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
+import {
+  SidebarProvider,
+  SidebarTrigger,
+} from "../shared/components/ui/sidebar";
+import { MENU_ITEMS } from "../shared/constants/menu-items";
+import { AppSidebar } from "../shared/components/Sidebar";
+import SidebarHeader from "../shared/components/Sidebar/SidebarHeader";
+import SidebarFooter from "../shared/components/Sidebar/SidebarFooter";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -14,7 +22,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${GeistSans.variable} antialiased`}>{children}</body>
+      <body className={`${GeistSans.variable} antialiased`}>
+        <SidebarProvider>
+          <AppSidebar
+            sidebarHeader={<SidebarHeader />}
+            menuItems={MENU_ITEMS}
+            sidebarFooter={<SidebarFooter />}
+          />
+          <main className="p-4 w-full">{children}</main>
+        </SidebarProvider>
+      </body>
     </html>
   );
 }

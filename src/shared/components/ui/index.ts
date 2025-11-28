@@ -6,3 +6,4 @@ export * from "./separator";
 export * from "./input-group";
 export * from "./textarea";
 export * from "./spinner";
+export * from "./empty";
