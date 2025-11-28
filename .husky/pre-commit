@@ -1,0 +1,53 @@
+echo "🔍 Running pre-commit checks..."
+
+# Check 1: Build the app
+echo "📦 Building the app..."
+npm run build
+
+if [ $? -ne 0 ]; then
+  echo "❌ Build failed! Please fix the errors before committing."
+  exit 1
+fi
+
+echo "✅ Build successful!"
+
+# Check 2: Verify branch is updated with main
+echo "🔄 Checking if branch is updated with main..."
+
+# Get current branch name
+CURRENT_BRANCH=$(git branch --show-current)
+
+# Fetch latest changes from remote
+git fetch origin main --quiet
+
+# Check if current branch is main
+if [ "$CURRENT_BRANCH" = "main" ]; then
+  # If on main, check if it's up to date with origin/main
+  LOCAL=$(git rev-parse HEAD)
+  REMOTE=$(git rev-parse origin/main)
+  
+  if [ "$LOCAL" != "$REMOTE" ]; then
+    echo "❌ Your main branch is not up to date with origin/main!"
+    echo "Please run: git pull origin main"
+    exit 1
+  fi
+  
+  echo "✅ Branch is up to date with origin/main!"
+else
+  # If on a different branch, check if main is merged into current branch
+  MERGE_BASE=$(git merge-base HEAD origin/main)
+  MAIN_HEAD=$(git rev-parse origin/main)
+  
+  if [ "$MERGE_BASE" != "$MAIN_HEAD" ]; then
+    echo "❌ Your branch is not up to date with origin/main!"
+    echo "Please merge or rebase main into your branch:"
+    echo "  git merge origin/main"
+    echo "  or"
+    echo "  git rebase origin/main"
+    exit 1
+  fi
+  
+  echo "✅ Branch is up to date with origin/main!"
+fi
+
+echo "✅ All pre-commit checks passed!"
